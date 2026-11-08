@@ -1,0 +1,14 @@
+# What CI applies for EsmeAbha/shop pull request #123.
+apiVersion: preview.esmeabha.dev/v1alpha1
+kind: PreviewEnvironment
+metadata:
+  name: shop-pr-123
+  namespace: previews
+spec:
+  repo: EsmeAbha/shop
+  prNumber: 123
+  gitSHA: 3f2c9a1d8b7e6f5a4c3b2a1908f7e6d5c4b3a291
+  image: ghcr.io/esmeabha/shop:sha-3f2c9a1
+  ttl: 48h
+  size: small
+  prOpen: true

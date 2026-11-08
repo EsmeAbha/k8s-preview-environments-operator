@@ -1,0 +1,55 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: gofmt
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then echo "not gofmt'd:"; echo "$unformatted"; exit 1; fi
+
+      - name: go vet
+        run: go vet ./...
+
+      # The CRD, RBAC and deepcopy files are committed so the repo reads without running
+      # generators. This fails if someone changed a type or a kubebuilder marker without
+      # regenerating them.
+      - name: Generated files are up to date
+        run: |
+          make generate
+          git diff --exit-code -- api config
+
+      # Fails on any "*" in the generated ClusterRole, on escalate/bind/impersonate, and on
+      # access to Secrets.
+      - name: RBAC has no wildcards
+        run: go test ./hack/ -run 'TestClusterRoleHasNoWildcards' -v
+
+      - name: Download envtest binaries (kube-apiserver, etcd)
+        run: echo "KUBEBUILDER_ASSETS=$PWD/$(go tool setup-envtest use 1.35.0 --bin-dir ./bin -p path)" >> "$GITHUB_ENV"
+
+      - name: Unit, manifest and envtest integration tests
+        run: go test -race -count=1 -v ./...
+
+      # Blocking: a reachable known vulnerability fails the build.
+      - name: govulncheck
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.1.4 ./...
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the manager image (not pushed)
+        run: docker build -t preview-env-operator:ci .

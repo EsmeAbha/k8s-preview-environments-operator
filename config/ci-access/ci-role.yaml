@@ -1,0 +1,32 @@
+# What the CI identity may do: manage PreviewEnvironments in the "previews" namespace, and
+# nothing else. It never touches Deployments, Secrets or Namespaces itself; the operator does.
+# Bind this Role to the identity your cluster maps the GitHub OIDC token to (for example a
+# GKE Workload Identity or EKS access entry for the repo's workflow).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: previews
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: preview-ci
+  namespace: previews
+rules:
+  - apiGroups: ["preview.esmeabha.dev"]
+    resources: ["previewenvironments"]
+    verbs: ["get", "create", "patch", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: preview-ci
+  namespace: previews
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: preview-ci
+subjects:
+  - kind: User
+    name: github-actions-preview   # replace with the subject your OIDC setup produces
+    apiGroup: rbac.authorization.k8s.io

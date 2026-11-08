@@ -1,0 +1,251 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.20.1
+  name: previewenvironments.preview.esmeabha.dev
+spec:
+  group: preview.esmeabha.dev
+  names:
+    kind: PreviewEnvironment
+    listKind: PreviewEnvironmentList
+    plural: previewenvironments
+    shortNames:
+    - pe
+    - preview
+    singular: previewenvironment
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .spec.repo
+      name: Repo
+      type: string
+    - jsonPath: .spec.prNumber
+      name: PR
+      type: integer
+    - jsonPath: .status.phase
+      name: Phase
+      type: string
+    - jsonPath: .status.url
+      name: URL
+      type: string
+    - jsonPath: .status.expiresAt
+      name: Expires
+      type: date
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: |-
+          PreviewEnvironment is a short-lived environment for one pull request.
+
+          The name length limit keeps the owner labels the operator puts on child objects valid
+          (label values are at most 63 characters).
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: 'PreviewEnvironmentSpec is what CI writes: which pull request
+              to run and which build of it.'
+            properties:
+              containerPort:
+                default: 8080
+                description: ContainerPort is the port the app listens on.
+                format: int32
+                maximum: 65535
+                minimum: 1
+                type: integer
+              gitSHA:
+                description: GitSHA is the commit being previewed. A new SHA restarts
+                  the TTL and rolls the Deployment.
+                pattern: ^[0-9a-f]{7,40}$
+                type: string
+              image:
+                description: |-
+                  Image is the container image to run. It must be pinned by digest (@sha256:...) or by a
+                  tag; the floating ":latest" tag is rejected because it makes a preview unreproducible.
+                maxLength: 255
+                pattern: ^[a-z0-9][a-z0-9._/:-]*(@sha256:[a-f0-9]{64}|:[A-Za-z0-9_][A-Za-z0-9_.-]{0,127})$
+                type: string
+                x-kubernetes-validations:
+                - message: image must not use the :latest tag
+                  rule: '!self.endsWith('':latest'')'
+              prNumber:
+                description: PRNumber is the pull request number. It can't change
+                  after creation.
+                format: int32
+                minimum: 1
+                type: integer
+                x-kubernetes-validations:
+                - message: prNumber is immutable
+                  rule: self == oldSelf
+              prOpen:
+                default: true
+                description: |-
+                  PROpen is false once the pull request is closed or merged. The operator then deletes
+                  this object, which triggers cleanup.
+                type: boolean
+              repo:
+                description: |-
+                  Repo is the GitHub repository, as "owner/name".
+                  It can't change after creation: the namespace name is derived from it.
+                maxLength: 100
+                pattern: ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$
+                type: string
+                x-kubernetes-validations:
+                - message: repo is immutable
+                  rule: self == oldSelf
+              size:
+                default: small
+                description: Size selects the ResourceQuota and LimitRange preset.
+                enum:
+                - small
+                - medium
+                - large
+                type: string
+              ttl:
+                default: 48h
+                description: |-
+                  TTL is how long the environment lives after the last new SHA, for example "48h".
+                  Between 1h and 168h (one week).
+                type: string
+                x-kubernetes-validations:
+                - message: ttl must be between 1h and 168h
+                  rule: duration(self) >= duration('1h') && duration(self) <= duration('168h')
+            required:
+            - gitSHA
+            - image
+            - prNumber
+            - repo
+            type: object
+          status:
+            description: PreviewEnvironmentStatus is written only by the operator,
+              through the status subresource.
+            properties:
+              conditions:
+                description: Conditions follow the standard Kubernetes conventions.
+                items:
+                  description: Condition contains details for one aspect of the current
+                    state of this API Resource.
+                  properties:
+                    lastTransitionTime:
+                      description: |-
+                        lastTransitionTime is the last time the condition transitioned from one status to another.
+                        This should be when the underlying condition changed.  If that is not known, then using the time when the API field changed is acceptable.
+                      format: date-time
+                      type: string
+                    message:
+                      description: |-
+                        message is a human readable message indicating details about the transition.
+                        This may be an empty string.
+                      maxLength: 32768
+                      type: string
+                    observedGeneration:
+                      description: |-
+                        observedGeneration represents the .metadata.generation that the condition was set based upon.
+                        For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                        with respect to the current state of the instance.
+                      format: int64
+                      minimum: 0
+                      type: integer
+                    reason:
+                      description: |-
+                        reason contains a programmatic identifier indicating the reason for the condition's last transition.
+                        Producers of specific condition types may define expected values and meanings for this field,
+                        and whether the values are considered a guaranteed API.
+                        The value should be a CamelCase string.
+                        This field may not be empty.
+                      maxLength: 1024
+                      minLength: 1
+                      pattern: ^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$
+                      type: string
+                    status:
+                      description: status of the condition, one of True, False, Unknown.
+                      enum:
+                      - "True"
+                      - "False"
+                      - Unknown
+                      type: string
+                    type:
+                      description: type of condition in CamelCase or in foo.example.com/CamelCase.
+                      maxLength: 316
+                      pattern: ^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - message
+                  - reason
+                  - status
+                  - type
+                  type: object
+                type: array
+                x-kubernetes-list-map-keys:
+                - type
+                x-kubernetes-list-type: map
+              deployedAt:
+                description: DeployedAt is when the operator first saw DeployedSHA.
+                  The TTL counts from here.
+                format: date-time
+                type: string
+              deployedSHA:
+                description: DeployedSHA is the SHA the TTL clock was last started
+                  for.
+                type: string
+              expiresAt:
+                description: ExpiresAt is DeployedAt + TTL.
+                format: date-time
+                type: string
+              namespace:
+                description: Namespace is the dedicated namespace for this environment.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the spec generation the status
+                  describes.
+                format: int64
+                type: integer
+              phase:
+                description: Phase is a short summary. Use conditions for decisions.
+                enum:
+                - Pending
+                - Provisioning
+                - Ready
+                - Failed
+                - Expired
+                - Deleting
+                type: string
+              readyAt:
+                description: ReadyAt is when DeployedSHA first became available.
+                format: date-time
+                type: string
+              url:
+                description: URL is where the preview is served.
+                type: string
+            type: object
+        required:
+        - spec
+        type: object
+        x-kubernetes-validations:
+        - message: metadata.name must be at most 63 characters
+          rule: size(self.metadata.name) <= 63
+    served: true
+    storage: true
+    subresources:
+      status: {}

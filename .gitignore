@@ -1,0 +1,5 @@
+# envtest binaries and tools (go tool setup-envtest use 1.35.0 --bin-dir ./bin)
+/bin/
+/manager
+*.exe
+cover.out

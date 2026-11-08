@@ -1,0 +1,14 @@
+# Leader election needs a Lease in the operator's own namespace only, so this is a Role,
+# not part of the ClusterRole. client-go's lease lock uses get, create and update.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: preview-env-operator-leader-election
+  namespace: preview-system
+rules:
+  - apiGroups: ["coordination.k8s.io"]
+    resources: ["leases"]
+    verbs: ["get", "create", "update"]
+  - apiGroups: [""]
+    resources: ["events"]
+    verbs: ["create", "patch"]

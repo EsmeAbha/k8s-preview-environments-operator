@@ -1,0 +1,73 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: preview-system
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: preview-env-operator
+  namespace: preview-system
+  labels:
+    app.kubernetes.io/name: preview-env-operator
+spec:
+  # Two replicas with leader election: one reconciles, the other takes over within
+  # seconds if it dies. Both serve metrics.
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: preview-env-operator
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: preview-env-operator
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+    spec:
+      serviceAccountName: preview-env-operator
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: manager
+          image: ghcr.io/esmeabha/preview-env-operator:v0.1.0
+          args:
+            - --leader-elect=true
+            - --preview-domain=preview.example.com
+            - --ingress-class=nginx
+            - --ingress-namespace=ingress-nginx
+            - --max-preview-envs=20
+          ports:
+            - name: metrics
+              containerPort: 8080
+            - name: health
+              containerPort: 8081
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: health
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: health
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 256Mi   # no CPU limit, to avoid throttling; memory limit contains leaks
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 65532
+            capabilities:
+              drop: ["ALL"]
