@@ -21,7 +21,7 @@ import (
 	utilyaml "k8s.io/apimachinery/pkg/util/yaml"
 	clientgoscheme "k8s.io/client-go/kubernetes/scheme"
 
-	previewv1 "github.com/EsmeAbha/preview-env-operator/api/v1alpha1"
+	previewv1 "github.com/EsmeAbha/k8s-preview-environments-operator/api/v1alpha1"
 )
 
 // decodeAll strictly decodes every object in config/ (unknown fields are errors).

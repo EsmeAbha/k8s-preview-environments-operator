@@ -1,4 +1,4 @@
-# preview-env-operator
+# k8s-preview-environments-operator
 
 **Every pull request should get its own short-lived copy of the app, and it should clean up after itself.** This is a Kubernetes operator in Go that turns one small `PreviewEnvironment` object, written by CI, into an isolated namespace with the app, a quota, network policies and a URL. It deletes all of it when the PR closes or the TTL runs out.
 
@@ -121,7 +121,7 @@ go vet ./... && gofmt -l .
 make generate
 
 # deploy (not yet tried on a real cluster)
-docker build -t ghcr.io/esmeabha/preview-env-operator:v0.1.0 .
+docker build -t ghcr.io/esmeabha/k8s-preview-environments-operator:v0.1.0 .
 kubectl apply -k config/default                       # CRD, RBAC, 2-replica manager in preview-system
 kubectl apply -f config/ci-access/ci-role.yaml        # "previews" namespace + CI Role
 kubectl apply -f config/samples/                      # a sample PreviewEnvironment

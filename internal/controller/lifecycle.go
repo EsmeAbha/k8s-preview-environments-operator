@@ -10,7 +10,7 @@ import (
 	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
-	previewv1 "github.com/EsmeAbha/preview-env-operator/api/v1alpha1"
+	previewv1 "github.com/EsmeAbha/k8s-preview-environments-operator/api/v1alpha1"
 )
 
 // This file holds the decisions the reconciler makes, as pure functions with no API calls,

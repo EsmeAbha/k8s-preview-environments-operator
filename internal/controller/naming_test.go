@@ -8,7 +8,7 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
-	previewv1 "github.com/EsmeAbha/preview-env-operator/api/v1alpha1"
+	previewv1 "github.com/EsmeAbha/k8s-preview-environments-operator/api/v1alpha1"
 )
 
 var dnsLabel = regexp.MustCompile(`^[a-z0-9]([-a-z0-9]*[a-z0-9])?$`)

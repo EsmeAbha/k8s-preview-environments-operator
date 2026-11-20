@@ -18,7 +18,7 @@ import (
 	"k8s.io/apimachinery/pkg/types"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	previewv1 "github.com/EsmeAbha/preview-env-operator/api/v1alpha1"
+	previewv1 "github.com/EsmeAbha/k8s-preview-environments-operator/api/v1alpha1"
 )
 
 // Each test starts its own operator and uses its own repo name, so namespaces never clash.

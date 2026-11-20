@@ -11,7 +11,7 @@ import (
 	metav1ac "k8s.io/client-go/applyconfigurations/meta/v1"
 	networkingv1ac "k8s.io/client-go/applyconfigurations/networking/v1"
 
-	previewv1 "github.com/EsmeAbha/preview-env-operator/api/v1alpha1"
+	previewv1 "github.com/EsmeAbha/k8s-preview-environments-operator/api/v1alpha1"
 )
 
 // This file builds the desired state of every object in a preview namespace. The builders

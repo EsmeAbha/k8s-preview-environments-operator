@@ -1,4 +1,4 @@
-module github.com/EsmeAbha/preview-env-operator
+module github.com/EsmeAbha/k8s-preview-environments-operator
 
 go 1.27.3
 

@@ -35,7 +35,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: manager
-          image: ghcr.io/esmeabha/preview-env-operator:v0.1.0
+          image: ghcr.io/esmeabha/k8s-preview-environments-operator:v0.1.0
           args:
             - --leader-elect=true
             - --preview-domain=preview.example.com
